@@ -1,0 +1,110 @@
+{% load billing_extras %}
+<article class="account-summary" aria-labelledby="summary-title">
+    <header class="summary-header">
+        <div class="eyebrow">Account summary</div>
+        <h1 id="summary-title">{{ summary.company_name }}</h1>
+        <p class="lede">A single semantic Django partial powers this browser view and the PDF export wrapper. The line items, headings, and contact information stay in one accessible structure.</p>
+        <dl class="meta-strip">
+            <div class="meta-card">
+                <dt>Statement</dt>
+                <dd>{{ summary.statement_id }}</dd>
+            </div>
+            <div class="meta-card">
+                <dt>Coverage period</dt>
+                <dd>{{ summary.period_start|date:"M j" }} - {{ summary.period_end|date:"M j, Y" }}</dd>
+            </div>
+            <div class="meta-card">
+                <dt>Plan</dt>
+                <dd>{{ summary.plan_name }}</dd>
+            </div>
+            <div class="meta-card">
+                <dt>Payment due</dt>
+                <dd>{{ summary.due_on|date:"M j, Y" }}</dd>
+            </div>
+        </dl>
+    </header>
+
+    <section class="summary-section" aria-labelledby="snapshot-heading">
+        <h2 class="section-title" id="snapshot-heading">Billing snapshot</h2>
+        <div class="stat-grid">
+            <div class="stat-card">
+                <p class="stat-label">Total due</p>
+                <p class="stat-value">{{ summary.total_due|currency }}</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Seats used</p>
+                <p class="stat-value">{{ summary.seats_used }}/{{ summary.seats_included }}</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-label">Open support items</p>
+                <p class="stat-value">{{ summary.open_support_tickets }}</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="summary-section" aria-labelledby="charges-heading">
+        <h2 class="section-title" id="charges-heading">Charge breakdown</h2>
+        <table class="line-items">
+            <caption>Line items included in this account summary.</caption>
+            <thead>
+                <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col" class="align-right">Quantity</th>
+                    <th scope="col" class="align-right">Unit price</th>
+                    <th scope="col" class="align-right">Line total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in line_items %}
+                    <tr>
+                        <th scope="row">
+                            {{ item.label }}
+                            <span class="detail">{{ item.detail }}</span>
+                        </th>
+                        <td class="align-right" data-label="Quantity">{{ item.quantity }}</td>
+                        <td class="align-right" data-label="Unit price">{{ item.unit_price|currency }}</td>
+                        <td class="align-right" data-label="Line total">{{ item.line_total|currency }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th scope="row">Total due</th>
+                    <td></td>
+                    <td></td>
+                    <td class="align-right">{{ summary.total_due|currency }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    </section>
+
+    <section class="summary-section" aria-labelledby="contacts-heading">
+        <h2 class="section-title" id="contacts-heading">Contacts and accessibility notes</h2>
+        <div class="contact-grid">
+            <div class="contact-card callout">
+                <strong>Primary contact</strong>
+                <address>
+                    {{ summary.primary_contact_name }}<br>
+                    <a href="mailto:{{ summary.primary_contact_email }}">{{ summary.primary_contact_email }}</a>
+                </address>
+            </div>
+            <div class="contact-card callout">
+                <strong>Account manager</strong>
+                <address>
+                    {{ summary.account_manager_name }}<br>
+                    <a href="mailto:{{ summary.account_manager_email }}">{{ summary.account_manager_email }}</a>
+                </address>
+            </div>
+        </div>
+        <div class="callout-stack">
+            <div class="callout">
+                <strong>Account note</strong>
+                <p>{{ summary.notes }}</p>
+            </div>
+            <div class="callout">
+                <strong>Accessibility note</strong>
+                <p>{{ summary.accessibility_note }}</p>
+            </div>
+        </div>
+    </section>
+</article>

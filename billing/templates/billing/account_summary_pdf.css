@@ -1,0 +1,30 @@
+:root {
+    --muted: #505b65;
+    --font-display: "Avenir Next", "Segoe UI", sans-serif;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    color: #202933;
+    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+    background: #fffdf8;
+}
+
+main {
+    display: block;
+}
+
+.pdf-document {
+    padding: 36px;
+}
+
+.pdf-frame {
+    padding: 28px;
+    border: 1px solid rgba(74, 84, 96, 0.16);
+    border-radius: 20px;
+    background: #fff;
+}
+
+{% include "billing/_summary_styles.html" %}

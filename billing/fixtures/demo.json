@@ -1,0 +1,77 @@
+[
+  {
+    "model": "billing.accountsummary",
+    "pk": 1,
+    "fields": {
+      "slug": "northwind-analytics",
+      "company_name": "Northwind Analytics",
+      "primary_contact_name": "Leila Hassan",
+      "primary_contact_email": "leila@northwind.example",
+      "account_manager_name": "Marcus Bell",
+      "account_manager_email": "marcus@fullbleed.example",
+      "plan_name": "Growth",
+      "statement_id": "ACC-2026-03-001",
+      "period_start": "2026-02-01",
+      "period_end": "2026-02-28",
+      "generated_on": "2026-03-01",
+      "due_on": "2026-03-15",
+      "seats_included": 40,
+      "seats_used": 42,
+      "open_support_tickets": 1,
+      "notes": "Usage stayed steady after the February training rollout. Two additional seats were added for the finance team.",
+      "accessibility_note": "The exported PDF keeps headings, table headers, and contact information in the same reading order as the browser view."
+    }
+  },
+  {
+    "model": "billing.chargelineitem",
+    "pk": 1,
+    "fields": {
+      "summary": 1,
+      "sort_order": 10,
+      "label": "Platform subscription",
+      "detail": "42 active analyst seats for February",
+      "quantity": "42.00",
+      "unit_price": "49.00",
+      "line_total": "2058.00"
+    }
+  },
+  {
+    "model": "billing.chargelineitem",
+    "pk": 2,
+    "fields": {
+      "summary": 1,
+      "sort_order": 20,
+      "label": "Workflow automation add-on",
+      "detail": "Monthly tenant subscription",
+      "quantity": "1.00",
+      "unit_price": "390.00",
+      "line_total": "390.00"
+    }
+  },
+  {
+    "model": "billing.chargelineitem",
+    "pk": 3,
+    "fields": {
+      "summary": 1,
+      "sort_order": 30,
+      "label": "Support priority bundle",
+      "detail": "Guaranteed four-hour response window",
+      "quantity": "1.00",
+      "unit_price": "96.00",
+      "line_total": "96.00"
+    }
+  },
+  {
+    "model": "billing.chargelineitem",
+    "pk": 4,
+    "fields": {
+      "summary": 1,
+      "sort_order": 40,
+      "label": "Accessibility program credit",
+      "detail": "Shared-template rollout pilot credit",
+      "quantity": "1.00",
+      "unit_price": "-120.00",
+      "line_total": "-120.00"
+    }
+  }
+]

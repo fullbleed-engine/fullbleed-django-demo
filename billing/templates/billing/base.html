@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Fullbleed Django demo{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f5efe5;
+            --panel: rgba(255, 252, 246, 0.92);
+            --panel-strong: #fffaf2;
+            --ink: #1f2933;
+            --muted: #5d6873;
+            --accent: #0f6b5d;
+            --accent-dark: #0b4f46;
+            --highlight: #c96b2c;
+            --border: rgba(74, 84, 96, 0.18);
+            --shadow: 0 24px 60px rgba(31, 41, 51, 0.11);
+            --radius-lg: 24px;
+            --radius-md: 18px;
+            --radius-sm: 12px;
+            --font-display: "Avenir Next", "Segoe UI", sans-serif;
+            --font-body: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            color: var(--ink);
+            font-family: var(--font-body);
+            background:
+                radial-gradient(circle at 10% 10%, rgba(201, 107, 44, 0.18), transparent 28%),
+                radial-gradient(circle at 90% 0%, rgba(15, 107, 93, 0.18), transparent 28%),
+                linear-gradient(180deg, #faf5ec 0%, #f3ebdf 60%, #efe4d4 100%);
+            min-height: 100vh;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        .site-shell {
+            width: min(1120px, calc(100% - 2rem));
+            margin: 0 auto;
+            padding: 1.25rem 0 4rem;
+        }
+
+        .site-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding: 0.9rem 1rem;
+            background: rgba(255, 250, 242, 0.75);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(31, 41, 51, 0.06);
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.85rem;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            display: grid;
+            place-items: center;
+            width: 2.25rem;
+            height: 2.25rem;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--highlight));
+            color: #fff;
+            font: 700 1rem/1 var(--font-display);
+        }
+
+        .brand-copy {
+            display: grid;
+            gap: 0.1rem;
+        }
+
+        .brand-label,
+        .eyebrow {
+            font: 700 0.77rem/1.1 var(--font-display);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+
+        .brand-title {
+            font: 700 1rem/1.1 var(--font-display);
+        }
+
+        .top-note {
+            max-width: 36rem;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .button-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .button,
+        .button-secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 2.9rem;
+            padding: 0.75rem 1.1rem;
+            border-radius: 999px;
+            text-decoration: none;
+            font: 700 0.95rem/1 var(--font-display);
+            transition: transform 120ms ease, box-shadow 120ms ease;
+        }
+
+        .button {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 12px 24px rgba(15, 107, 93, 0.16);
+        }
+
+        .button-secondary {
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.56);
+            color: var(--ink);
+        }
+
+        .button:hover,
+        .button-secondary:hover {
+            transform: translateY(-1px);
+        }
+
+        .hero,
+        .panel {
+            background: var(--panel);
+            border: 1px solid rgba(74, 84, 96, 0.16);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(16px);
+        }
+
+        .hero {
+            display: grid;
+            gap: 1.5rem;
+            padding: clamp(1.5rem, 3vw, 2.6rem);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: auto -10% -30% auto;
+            width: 16rem;
+            height: 16rem;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(15, 107, 93, 0.14), transparent 68%);
+            pointer-events: none;
+        }
+
+        .hero h1,
+        .hero h2,
+        .panel h2,
+        .panel h3 {
+            margin: 0;
+            font-family: var(--font-display);
+        }
+
+        .hero h1 {
+            max-width: 14ch;
+            font-size: clamp(2.5rem, 5vw, 4.6rem);
+            line-height: 0.95;
+        }
+
+        .hero p,
+        .panel p,
+        .panel li,
+        .panel dd,
+        .panel dt {
+            font-size: 1.03rem;
+            line-height: 1.6;
+        }
+
+        .hero p,
+        .panel p,
+        .panel li,
+        .panel dd {
+            color: var(--muted);
+        }
+
+        .grid {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .grid.two-up {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .panel {
+            padding: 1.35rem;
+        }
+
+        .flow-diagram {
+            display: grid;
+            gap: 0.9rem;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin-top: 1rem;
+        }
+
+        .flow-step {
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.5);
+        }
+
+        .flow-step strong {
+            display: block;
+            margin-bottom: 0.35rem;
+            font-family: var(--font-display);
+        }
+
+        code,
+        pre {
+            font-family: "SFMono-Regular", "Consolas", "Liberation Mono", monospace;
+        }
+
+        pre {
+            overflow-x: auto;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(74, 84, 96, 0.14);
+            background: #f7f3ec;
+            color: #24313c;
+            line-height: 1.55;
+        }
+
+        .list-reset {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .demo-card {
+            display: grid;
+            gap: 0.95rem;
+            padding: 1.2rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.56);
+        }
+
+        .demo-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            width: fit-content;
+            padding: 0.4rem 0.7rem;
+            border-radius: 999px;
+            font: 700 0.78rem/1 var(--font-display);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--accent-dark);
+            background: rgba(15, 107, 93, 0.1);
+        }
+
+        .status-pill.is-warning {
+            color: #8a4b1f;
+            background: rgba(201, 107, 44, 0.12);
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        @media (max-width: 900px) {
+            .grid.two-up,
+            .flow-diagram {
+                grid-template-columns: 1fr;
+            }
+
+            .site-header {
+                border-radius: 1.25rem;
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="site-shell">
+        <header class="site-header">
+            <a class="brand" href="{% url 'billing:index' %}">
+                <span class="brand-mark">F</span>
+                <span class="brand-copy">
+                    <span class="brand-label">Fullbleed + Django</span>
+                    <span class="brand-title">Shared semantic template demo</span>
+                </span>
+            </a>
+            <p class="top-note">Accessible HTML is defined once, reused for the browser page, and prepared for a tagged PDF handoff.</p>
+        </header>
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

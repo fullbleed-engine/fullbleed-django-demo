@@ -1,0 +1,69 @@
+{% extends "billing/base.html" %}
+{% load billing_extras %}
+
+{% block title %}Fullbleed Django account summary demo{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="eyebrow">Value proposition</div>
+    <h1>One accessible Django template, two delivery formats.</h1>
+    <p>This sample shows a practical pattern for Django teams: keep semantic HTML components in templates, use them directly for the browser UI, then send the same document structure to Fullbleed for tagged PDF generation. The PDF route in this repo is real — it downloads a tagged PDF generated from the same semantic partial the browser page uses.</p>
+    <div class="flow-diagram" aria-label="How the shared-template architecture works">
+        <div class="flow-step">
+            <strong>1. Semantic Django partial</strong>
+            Headings, tables, landmarks, and contact details live in one reusable template.
+        </div>
+        <div class="flow-step">
+            <strong>2. Browser page</strong>
+            The app wraps that partial in a normal web layout for day-to-day account review.
+        </div>
+        <div class="flow-step">
+            <strong>3. Fullbleed handoff</strong>
+            The PDF route builds a dedicated document wrapper, renders CSS separately, and hands both to a single Fullbleed service boundary.
+        </div>
+    </div>
+</section>
+
+<section class="grid two-up" aria-label="Demo details">
+    <article class="panel">
+        <div class="eyebrow">Why Django teams care</div>
+        <h2>Close the PDF accessibility gap without duplicating templates.</h2>
+        <p>Most Django apps already know how to render accessible HTML. The hard part is keeping that structure intact when customers ask for downloadable statements, invoices, or summaries. This demo keeps the semantics in Django and positions Fullbleed as the engine that turns that same structure into a tagged PDF.</p>
+    </article>
+    <article class="panel">
+        <div class="eyebrow">Project shape</div>
+        <h2>Minimal on purpose.</h2>
+        <p>The repo uses one app, one fixture, a small model pair, and a single integration service so the handoff point is easy to inspect. Nothing here depends on front-end tooling or PDF workarounds.</p>
+    </article>
+</section>
+
+<section class="panel" style="margin-top: 1.5rem;">
+    <div class="eyebrow">Demo account</div>
+    <h2>Inspect the shared-template flow</h2>
+    <ul class="list-reset">
+        {% for summary in summaries %}
+            <li class="demo-card">
+                <div class="status-pill">Fixture-backed sample</div>
+                <div>
+                    <h3>{{ summary.company_name }}</h3>
+                    <p>{{ summary.notes }}</p>
+                </div>
+                <div class="demo-meta">
+                    <span>Statement {{ summary.statement_id }}</span>
+                    <span>{{ summary.period_start|date:"M j" }} - {{ summary.period_end|date:"M j, Y" }}</span>
+                    <span>Total due {{ summary.total_due|currency }}</span>
+                </div>
+                <div class="button-row">
+                    <a class="button" href="{% url 'billing:account-summary' summary.slug %}">View browser page</a>
+                    <a class="button-secondary" href="{% url 'billing:account-summary-pdf' summary.slug %}">Download tagged PDF</a>
+                </div>
+            </li>
+        {% empty %}
+            <li class="demo-card">
+                <h3>No demo data loaded yet.</h3>
+                <p>Run <code>python3 manage.py loaddata billing/fixtures/demo.json</code> after migrating.</p>
+            </li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

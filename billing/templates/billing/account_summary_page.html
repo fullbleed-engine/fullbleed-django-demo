@@ -1,0 +1,78 @@
+{% extends "billing/base.html" %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    {% include "billing/_summary_styles.html" %}
+
+    .page-layout {
+        display: grid;
+        gap: 1.25rem;
+        grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.9fr);
+        align-items: start;
+    }
+
+    .sidebar-panel {
+        display: grid;
+        gap: 1rem;
+        position: sticky;
+        top: 1.25rem;
+    }
+
+    .sidebar-panel h2 {
+        margin: 0;
+    }
+
+    .hint-list {
+        margin: 0;
+        padding-left: 1.15rem;
+        color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+        .page-layout {
+            grid-template-columns: 1fr;
+        }
+
+        .sidebar-panel {
+            position: static;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero" style="margin-bottom: 1.25rem;">
+    <div class="eyebrow">Browser route</div>
+    <h1>{{ summary.company_name }} account summary</h1>
+    <p>This is the user-facing HTML page route. It includes the shared semantic account-summary partial directly, without any PDF-specific logic in the template itself.</p>
+    <div class="button-row">
+        <a class="button" href="{% url 'billing:account-summary-pdf' summary.slug %}">Try the PDF export route</a>
+        <a class="button-secondary" href="{% url 'billing:index' %}">Back to demo overview</a>
+    </div>
+</section>
+
+<div class="page-layout">
+    <section class="document-card">
+        {% include "billing/_account_summary.html" %}
+    </section>
+
+    <aside class="sidebar-panel">
+        <section class="panel">
+            <div class="status-pill">Same semantic HTML</div>
+            <h2>What changes for PDF export?</h2>
+            <p>The browser view and the PDF route both reuse the same account-summary partial. The PDF route only swaps the outer wrapper so it can hand a complete document to Fullbleed.</p>
+        </section>
+        <section class="panel">
+            <div class="status-pill is-warning">Tagged PDF route</div>
+            <h2>What Fullbleed is doing</h2>
+            <ul class="hint-list">
+                <li>The route renders the same semantic partial into a PDF-specific HTML document.</li>
+                <li>It sends that HTML plus a separate CSS payload to Fullbleed.</li>
+                <li>Fullbleed returns a tagged PDF download instead of forcing you to maintain a second export-only template tree.</li>
+            </ul>
+        </section>
+    </aside>
+</div>
+{% endblock %}
