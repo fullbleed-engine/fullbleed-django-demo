@@ -1,0 +1,68 @@
+name: Test Django PDF downloads
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dist:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - run: python -m pip install build hatchling==1.33.0 twine==7.0.0 ruff==0.17.8
+      - run: ruff check src tests billing/views.py billing/services/fullbleed.py billing/tests.py export_demo.py billing/quickstart.py billing/urls.py
+      - run: ruff format --check src tests billing/views.py billing/services/fullbleed.py billing/tests.py export_demo.py billing/quickstart.py billing/urls.py
+      - run: python -m build --no-isolation
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: django-fullbleed
+          path: dist/
+          if-no-files-found: error
+          retention-days: 14
+
+  test:
+    needs: dist
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10", django: "5.2", engine: "2.5.55"}
+          - {os: ubuntu-latest, python: "3.12", django: "6.0", engine: "2.5.56"}
+          - {os: ubuntu-latest, python: "3.14", django: "6.1", engine: "2.5.61"}
+          - {os: windows-latest, python: "3.13", django: "6.1", engine: "2.5.55"}
+          - {os: macos-latest, python: "3.13", django: "5.2", engine: "2.5.61"}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: django-fullbleed
+          path: dist
+      - if: matrix.engine == '2.5.61'
+        run: >-
+          python -m pip install --only-binary=:all: -i https://docs.fullbleed.dev/simple fullbleed==2.5.61
+      - shell: bash
+        run: |
+          python -m pip install --only-binary=:all: "Django==${{ matrix.django }}.*" "fullbleed==${{ matrix.engine }}" pypdf==6.19.0 dist/*.whl
+          python -m pip check
+      - run: python -m django test tests --settings=tests.settings
+      - run: python manage.py test
+      - run: python manage.py makemigrations --check --dry-run

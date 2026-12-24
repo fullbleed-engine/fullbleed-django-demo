@@ -4,3 +4,8 @@ __pycache__/
 db.sqlite3
 artifacts/
 .DS_Store
+build/
+dist/
+.ruff_cache/
+*.egg-info/
+site/
