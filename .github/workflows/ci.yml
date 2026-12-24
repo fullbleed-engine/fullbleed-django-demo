@@ -57,7 +57,8 @@ jobs:
           name: django-fullbleed
           path: dist
       - if: matrix.engine == '2.5.61'
-        run: python -m pip install --only-binary=:all: -i https://docs.fullbleed.dev/simple fullbleed==2.5.61
+        run: >-
+          python -m pip install --only-binary=:all: -i https://docs.fullbleed.dev/simple fullbleed==2.5.61
       - shell: bash
         run: |
           python -m pip install --only-binary=:all: "Django==${{ matrix.django }}.*" "fullbleed==${{ matrix.engine }}" pypdf==6.19.0 dist/*.whl
