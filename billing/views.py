@@ -1,9 +1,10 @@
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.template.loader import render_to_string
+
+from django_fullbleed import PDFTemplateResponse
 
 from .models import AccountSummary
-from .services.fullbleed import FullbleedNotConfigured, FullbleedRenderer
+from .services.fullbleed import add_seed_result, preview_png, statement_options
 
 
 def index(request):
@@ -12,53 +13,53 @@ def index(request):
 
 
 def account_summary_detail(request, slug: str):
-    summary = _get_summary(slug)
-    context = _build_context(summary)
-    return render(request, "billing/account_summary_page.html", context)
+    return render(request, "billing/account_summary_page.html", _build_context(_get_summary(slug)))
 
 
 def account_summary_pdf_export(request, slug: str):
     summary = _get_summary(slug)
     context = _build_context(summary)
-    document_html = render_to_string(
-        "billing/account_summary_pdf.html", context, request=request
-    )
-    document_css = render_to_string(
-        "billing/account_summary_pdf.css", context, request=request
-    )
-    renderer = FullbleedRenderer()
-    fullbleed_request = renderer.build_request(
-        summary=summary,
-        html=document_html,
-        css=document_css,
-    )
-
+    filename = f"{summary.slug}-account-summary.pdf"
+    template = "billing/account_summary_pdf.html"
     try:
-        pdf_bytes = renderer.render_tagged_pdf(fullbleed_request)
-        seed_verify = renderer.verify_pdf_seed(pdf_bytes)
-    except FullbleedNotConfigured as exc:
-        preview_context = {
-            **context,
-            "fullbleed_request": fullbleed_request,
-            "fullbleed_message": str(exc),
-        }
+        from fullbleed import PdfEngine, verify_pdf_ua_seed
+    except ImportError:
         return render(
             request,
             "billing/pdf_export_unavailable.html",
-            preview_context,
+            {
+                **context,
+                "fullbleed_message": "Install this project's requirements to enable PDF export.",
+            },
             status=501,
         )
 
-    response = HttpResponse(pdf_bytes, content_type="application/pdf")
-    response["Content-Disposition"] = (
-        f'attachment; filename="{fullbleed_request.file_name}"'
+    response = PDFTemplateResponse(
+        request,
+        template,
+        context,
+        filename=filename,
+        css_template_name="billing/account_summary_pdf.css",
+        engine_options=statement_options(context["page_title"]),
+        engine_factory=PdfEngine,
+        headers={"X-Fullbleed-Pdf-Profile": "tagged", "Cache-Control": "private, no-store"},
     )
-    response["X-Fullbleed-Pdf-Profile"] = "tagged"
-    response["X-Fullbleed-Seed-Verify"] = "pass" if seed_verify.get("ok") else "fail"
+    response.add_post_render_callback(lambda result: add_seed_result(result, verify_pdf_ua_seed))
     return response
 
 
-def _get_summary(slug: str) -> AccountSummary:
+def account_summary_preview(request, slug: str):
+    response = account_summary_pdf_export(request, slug)
+    if response.status_code != 200:
+        return response
+    return HttpResponse(
+        preview_png(response.render().content),
+        content_type="image/png",
+        headers={"Cache-Control": "private, no-store"},
+    )
+
+
+def _get_summary(slug: str):
     queryset = AccountSummary.objects.prefetch_related("line_items")
     return get_object_or_404(queryset, slug=slug)
 

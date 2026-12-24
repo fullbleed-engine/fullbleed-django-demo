@@ -1,30 +1,54 @@
-:root {
-    --muted: #505b65;
-    --font-display: "Avenir Next", "Segoe UI", sans-serif;
-}
+/* Print rules for the same partial that the browser displays. */
+@page { size: A4; margin: 36pt; }
 
-html,
-body {
+html, body, main, article, header, section, dl, dt, dd, h1, h2, p, address, table, caption {
     margin: 0;
     padding: 0;
-    color: #202933;
-    font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
-    background: #fffdf8;
 }
-
-main {
+body { color: #163939; font: 10pt/1.32 Helvetica, sans-serif; }
+.summary-header { border-top: 4pt solid #11655e; padding-top: 13pt; }
+.eyebrow { font-size: 9pt; color: #13655c; font-weight: bold; letter-spacing: 1.4pt; text-transform: uppercase; }
+h1 { font: 31pt/1.08 Times, serif; color: #0c4543; margin: 5pt 0 12pt; }
+.meta-strip { display: flex; border-top: 0.65pt solid #aac1ba; padding-top: 11pt; }
+.meta-card { width: 25%; }
+.meta-card dt, .stat-label, .contact-card strong, .callout-stack strong {
     display: block;
+    font-size: 8pt;
+    letter-spacing: 0.55pt;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #526963;
+    margin-bottom: 4pt;
 }
-
-.pdf-document {
-    padding: 36px;
+.meta-card dd { font-size: 10pt; }
+.section-title { font: bold 13pt/1.2 Helvetica, sans-serif; margin: 22pt 0 9pt; break-after: avoid; }
+.stat-grid { display: flex; background: #0e524c; padding: 15pt; }
+.stat-card { width: 33%; }
+.stat-label { color: #d1ebe1; }
+.stat-value { font-size: 20pt; color: white; font-weight: bold; }
+.stat-card:first-child .stat-value { color: #ffdc8b; }
+.line-items { border-collapse: collapse; width: 100%; }
+.line-items caption { font-size: 9pt; text-align: left; color: #526963; margin-bottom: 7pt; }
+.line-items tr { break-inside: avoid; }
+.line-items td, .line-items th {
+    padding: 8pt 6pt;
+    border-bottom: 0.6pt solid #c6d8d1;
+    text-align: left;
+    vertical-align: top;
 }
-
-.pdf-frame {
-    padding: 28px;
-    border: 1px solid rgba(74, 84, 96, 0.16);
-    border-radius: 20px;
-    background: #fff;
+.line-items th:first-child { width: 49%; }
+.line-items .align-right { text-align: right; }
+.line-items thead th { background: #e3f1eb; color: #174c48; font-size: 9pt; }
+.line-items tbody th { font-weight: bold; }
+.detail { display: block; font-weight: normal; font-size: 9pt; color: #536668; margin-top: 2pt; }
+.line-items tfoot th, .line-items tfoot td {
+    background: #e3f1eb; font-weight: bold; font-size: 11pt;
+    border-bottom: 1pt solid #11655e;
 }
-
-{% include "billing/_summary_styles.html" %}
+.contact-grid { display: flex; padding-top: 9pt; border-top: 1pt solid #aac1ba; }
+.contact-card { width: 50%; }
+address { font-style: normal; }
+a { color: #11655e; }
+.callout-stack { margin-top: 12pt; padding: 10pt; background: #f6f4ec; }
+.callout-stack .callout { break-inside: avoid; font-size: 9pt; }
+.callout-stack .callout + .callout { margin-top: 8pt; }

@@ -1,2 +1,2 @@
-Django>=4.2,<6.0
-fullbleed>=0.6.9
+# Install the Django adapter and its two runtime dependencies.
+.

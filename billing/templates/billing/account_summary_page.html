@@ -1,78 +1,152 @@
 {% extends "billing/base.html" %}
-
-{% block title %}{{ page_title }}{% endblock %}
-
+{% block title %}Django HTML to PDF · Fullbleed account statement{% endblock %}
 {% block extra_head %}
 <style>
     {% include "billing/_summary_styles.html" %}
-
-    .page-layout {
-        display: grid;
-        gap: 1.25rem;
-        grid-template-columns: minmax(0, 1.8fr) minmax(280px, 0.9fr);
-        align-items: start;
-    }
-
-    .sidebar-panel {
-        display: grid;
-        gap: 1rem;
-        position: sticky;
-        top: 1.25rem;
-    }
-
-    .sidebar-panel h2 {
-        margin: 0;
-    }
-
-    .hint-list {
-        margin: 0;
-        padding-left: 1.15rem;
-        color: var(--muted);
-    }
-
+    .showcase { display: grid; grid-template-columns: minmax(0, 1fr) minmax(325px, 34%); gap: 24px; align-items: start; }
+    .example { border: 1px solid var(--line); min-width: 0; border-radius: 14px; overflow: hidden; background: #fff; }
+    .switch { padding: 12px 18px; border-bottom: 1px solid var(--line); background: #fafbf9; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .choices { display: flex; gap: 4px; }
+    .switch button { padding: 9px 13px; background: transparent; border-radius: 7px; border: 0; color: #395850; font-weight: 650; font-size: 14px; }
+    .switch button[aria-pressed="true"] { color: #0b574c; background: #d8eee4; }
+    .switch button[aria-pressed="false"]:hover { background: #eef3ef; }
+    .switch small { color: var(--muted); font-size: 12px; }
+    .preview { background: #dce4de; padding: clamp(10px, 2.7vw, 30px); }
+    .preview img { display: block; width: 100%; height: auto; background: #fff; box-shadow: 0 3px 12px #0b302526; }
+    .preview a { display: block; }
+    .tools { display: grid; gap: 18px; font-size: 14px; min-width: 0; }
+    .codecard { background: #102f2d; color: #e6f7ef; border-radius: 14px; overflow: hidden; min-width: 0; }
+    .codehead { display: flex; justify-content: space-between; align-items: center; padding: 13px 20px; border-bottom: 1px solid #33524b; }
+    .codehead .kicker { color: #b2d5ca; }
+    .codehead button { border: 1px solid #64877c; border-radius: 6px; padding: 6px 12px; font-size: 13px; color: white; background: #214740; }
+    .codehead button:hover { background: #35675b; }
+    .codehead button:focus-visible { outline-color: #ffe19c; }
+    .codecard pre { padding: 20px; margin: 0; font: 13px/1.68 ui-monospace, Consolas, monospace; }
+    .codecard b { color: #ffc981; font-weight: 500; }
+    .codecard i { font-style: normal; color: #9fe1cb; }
+    .codecard a { color: #c4e6db; display: block; padding: 0 20px 18px; }
+    .resources { margin: 14px 0 0; padding: 0; list-style: none; }
+    .resources li { border-top: 1px solid var(--line); }
+    .resources a { display: flex; gap: 4px; justify-content: space-between; padding: 11px 0; align-items: center; text-decoration: none; font-weight: 620; }
+    .resources a:hover { text-decoration: underline; }
+    .tools .button { width: 100%; margin-top: 7px; }
     @media (max-width: 980px) {
-        .page-layout {
-            grid-template-columns: 1fr;
-        }
-
-        .sidebar-panel {
-            position: static;
-        }
+        .showcase { display: flex; flex-direction: column; }
+        .example, .tools { width: 100%; }
+        .tools { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+    }
+    @media (max-width: 570px) {
+        .switch { padding: 10px 9px; }
+        .switch small { display: none; }
+        .intro .actions { width: 100%; gap: 8px; }
+        .intro .actions a { flex: 1 0 auto; padding-inline: 9px; }
+        .codecard pre { padding: 16px; font-size: clamp(11px, 3.5vw, 13px); }
     }
 </style>
 {% endblock %}
-
 {% block content %}
-<section class="hero" style="margin-bottom: 1.25rem;">
-    <div class="eyebrow">Browser route</div>
-    <h1>{{ summary.company_name }} account summary</h1>
-    <p>This is the user-facing HTML page route. It includes the shared semantic account-summary partial directly, without any PDF-specific logic in the template itself.</p>
-    <div class="button-row">
-        <a class="button" href="{% url 'billing:account-summary-pdf' summary.slug %}">Try the PDF export route</a>
-        <a class="button-secondary" href="{% url 'billing:index' %}">Back to demo overview</a>
+{% url 'billing:account-summary-pdf' summary.slug as pdf_url %}
+<section class="intro">
+    <div>
+        <h1>From Django to PDF</h1>
+        <p>Compare a billing page and its printed statement. Both use the same Django template for account data.</p>
+    </div>
+    <div class="actions">
+        <a class="button" href="#example-code">See the code</a>
+        <a class="button primary" href="{{ pdf_url }}" download>
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 1v12m-5-5 5 5 5-5M3 13v5h14v-5"/></svg>
+            Download PDF
+        </a>
     </div>
 </section>
+<div class="showcase">
+    <div class="example">
+        <div class="switch" hidden id="switch">
+            <div class="choices" role="group" aria-label="Statement format">
+                <button type="button" aria-pressed="true" aria-controls="web">Web page</button>
+                <button type="button" aria-pressed="false" aria-controls="print">PDF preview</button>
+            </div>
+            <small>Sample account</small>
+        </div>
+        <section class="document-card" id="web" aria-label="Django page">
+            {% include "billing/_account_summary.html" %}
+        </section>
+        <div class="preview" id="print" hidden>
+            <a href="{{ pdf_url }}" download>
+                <img data-src="{% url 'billing:account-summary-preview' summary.slug %}" width="992" height="1403" alt="First page of the {{ summary.company_name }} statement. Download the PDF.">
+            </a>
+            <p hidden role="alert">Preview unavailable. Use Download PDF to open the document.</p>
+        </div>
+    </div>
+    <aside class="tools" aria-label="Django integration">
+        <section class="codecard" id="example-code" aria-label="Minimal views.py example">
+            <div class="codehead"><span class="kicker">views.py</span><button type="button" id="copy" hidden aria-live="polite">Copy code</button></div>
+<pre><code id="snippet"><b>from</b> django_fullbleed <b>import</b> (
+    PDFTemplateResponse,
+)
 
-<div class="page-layout">
-    <section class="document-card">
-        {% include "billing/_account_summary.html" %}
-    </section>
 
-    <aside class="sidebar-panel">
-        <section class="panel">
-            <div class="status-pill">Same semantic HTML</div>
-            <h2>What changes for PDF export?</h2>
-            <p>The browser view and the PDF route both reuse the same account-summary partial. The PDF route only swaps the outer wrapper so it can hand a complete document to Fullbleed.</p>
+<b>def</b> statement(request):
+    <b>return</b> PDFTemplateResponse(
+        request,
+        <i>"statement.html"</i>,
+        {<i>"total"</i>: <i>"$2,424.00"</i>},
+        css_template_name=<i>"print.css"</i>,
+        filename=<i>"statement.pdf"</i>,
+    )</code></pre>
+            <a href="https://github.com/fullbleed-engine/fullbleed-django-demo#your-first-view">Get statement.html and print.css ↗</a>
         </section>
         <section class="panel">
-            <div class="status-pill is-warning">Tagged PDF route</div>
-            <h2>What Fullbleed is doing</h2>
-            <ul class="hint-list">
-                <li>The route renders the same semantic partial into a PDF-specific HTML document.</li>
-                <li>It sends that HTML plus a separate CSS payload to Fullbleed.</li>
-                <li>Fullbleed returns a tagged PDF download instead of forcing you to maintain a second export-only template tree.</li>
+            <h2>Run the example</h2>
+            <p>Download the project, load the sample account and change a line item. Print again to see the new amount in both formats.</p>
+            <ul class="resources">
+                <li><a href="https://github.com/fullbleed-engine/fullbleed-django-demo#run-the-billing-demo">Setup instructions <span aria-hidden="true">↗</span></a></li>
+                <li><a href="https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/views.py">Full billing view <span aria-hidden="true">↗</span></a></li>
+                <li><a href="https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/templates/billing/_account_summary.html">Shared HTML template <span aria-hidden="true">↗</span></a></li>
+                <li><a href="https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/templates/billing/account_summary_pdf.css">Print stylesheet <span aria-hidden="true">↗</span></a></li>
             </ul>
+            <a class="button" href="https://github.com/fullbleed-engine/fullbleed-django-demo/archive/refs/heads/main.zip">Download Django project ↓</a>
         </section>
     </aside>
 </div>
+<script>
+    const picker = document.getElementById("switch");
+    const buttons = picker.querySelectorAll("button");
+    const image = document.querySelector("#print img");
+    image.addEventListener("error", () => {
+        image.hidden = true;
+        document.querySelector("#print p").hidden = false;
+    });
+    for (const button of buttons) {
+        button.addEventListener("click", () => {
+            for (const choice of buttons) {
+                const active = choice === button;
+                choice.setAttribute("aria-pressed", String(active));
+                document.getElementById(choice.getAttribute("aria-controls")).hidden = !active;
+            }
+            if (!document.getElementById("print").hidden && !image.hasAttribute("src")) {
+                image.src = image.dataset.src;
+            }
+        });
+    }
+    picker.hidden = false;
+    const copy = document.getElementById("copy");
+    if (navigator.clipboard) {
+        copy.hidden = false;
+        copy.addEventListener("click", async () => {
+            const code = document.getElementById("snippet");
+            try {
+                await navigator.clipboard.writeText(code.textContent);
+                copy.textContent = "Copied";
+            } catch {
+                const range = document.createRange();
+                range.selectNodeContents(code);
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                copy.textContent = "Code selected";
+            }
+        });
+    }
+</script>
 {% endblock %}

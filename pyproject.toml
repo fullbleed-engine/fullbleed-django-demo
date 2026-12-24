@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "django-fullbleed"
+version = "0.1.0"
+description = "Render Django templates as PDF responses and email attachments with Fullbleed."
+requires-python = ">=3.10"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Fullbleed contributors" }]
+dependencies = ["Django>=5.2,<7", "fullbleed>=2.5.55,<3"]
+keywords = ["django", "pdf", "html-to-pdf", "invoice", "template"]
+classifiers = [
+  "Framework :: Django",
+  "Framework :: Django :: 5.2",
+  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
+  "Programming Language :: Python :: 3",
+  "Topic :: Printing",
+]
+
+[project.urls]
+Homepage = "https://github.com/fullbleed-engine/fullbleed-django-demo"
+Issues = "https://github.com/fullbleed-engine/fullbleed-django-demo/issues"
+Source = "https://github.com/fullbleed-engine/fullbleed-django-demo/tree/main/src/django_fullbleed"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/django_fullbleed"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src/django_fullbleed", "/tests", "/LICENSE", "/README.md", "/pyproject.toml"]
+
+[tool.ruff]
+line-length = 99
+target-version = "py310"

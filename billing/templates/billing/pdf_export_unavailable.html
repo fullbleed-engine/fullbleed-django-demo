@@ -1,89 +1,14 @@
 {% extends "billing/base.html" %}
-
-{% block title %}PDF export route for {{ summary.company_name }}{% endblock %}
-
-{% block extra_head %}
-<style>
-    {% include "billing/_summary_styles.html" %}
-
-    .explain-grid {
-        display: grid;
-        gap: 1.25rem;
-        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-        align-items: start;
-    }
-
-    .payload-meta {
-        display: grid;
-        gap: 0.8rem;
-    }
-
-    .payload-meta dt {
-        margin: 0 0 0.2rem;
-        font: 700 0.78rem/1.2 var(--font-display);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--muted);
-    }
-
-    .payload-meta dd {
-        margin: 0;
-    }
-
-    @media (max-width: 980px) {
-        .explain-grid {
-            grid-template-columns: 1fr;
-        }
-    }
-</style>
-{% endblock %}
-
 {% block content %}
-<section class="hero">
-    <div class="eyebrow">PDF export route</div>
-    <h1>Same semantic HTML, different output boundary.</h1>
-    <p>The route built the PDF-ready HTML document and prepared a request object for Fullbleed, but this repo deliberately stops before pretending to call a live PDF backend.</p>
-    <div class="status-pill is-warning">HTTP 501 Not Implemented</div>
-</section>
-
-<div class="explain-grid">
-    <section class="panel">
-        <div class="eyebrow">What happened</div>
-        <h2>Integration boundary</h2>
+<section class="intro">
+    <div>
+        <h1>PDF export is unavailable</h1>
         <p>{{ fullbleed_message }}</p>
-        <dl class="payload-meta">
-            <div>
-                <dt>Document title</dt>
-                <dd>{{ fullbleed_request.document_title }}</dd>
-            </div>
-            <div>
-                <dt>Download filename</dt>
-                <dd>{{ fullbleed_request.file_name }}</dd>
-            </div>
-            <div>
-                <dt>Handoff narrative</dt>
-                <dd>{{ fullbleed_request.narrative }}</dd>
-            </div>
-        </dl>
-        <div class="button-row" style="margin-top: 1rem;">
-            <a class="button" href="{% url 'billing:account-summary' summary.slug %}">Back to browser view</a>
-            <a class="button-secondary" href="{% url 'billing:index' %}">Open demo overview</a>
-        </div>
-    </section>
-
-    <section class="panel">
-        <div class="eyebrow">Preview</div>
-        <h2>Shared semantic content</h2>
-        <div class="document-card" style="box-shadow: none;">
-            {% include "billing/_account_summary.html" %}
-        </div>
-    </section>
-</div>
-
-<section class="panel" style="margin-top: 1.5rem;">
-    <div class="eyebrow">Generated HTML payload</div>
-    <h2>What the route would hand to Fullbleed</h2>
-    <p>The HTML below comes from <code>billing/account_summary_pdf.html</code>, which wraps the same shared partial used by the browser page.</p>
-    <pre>{{ fullbleed_request.html }}</pre>
+    </div>
+</section>
+<section class="panel">
+    <h2>{{ page_title }}</h2>
+    <p>Run <code>python -m pip install -r requirements.txt</code> in your Django environment and restart the local server.</p>
+    <a href="{% url 'billing:account-summary' summary.slug %}">Return to the account</a>
 </section>
 {% endblock %}

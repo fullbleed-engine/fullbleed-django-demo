@@ -1,0 +1,6 @@
+@page { size: A5; margin: 18mm; }
+body { margin: 0; font: 12pt Helvetica, sans-serif; color: #0e524c; }
+main { border-top: 4pt solid #0e524c; }
+h1 { font: 26pt Times, serif; margin: 14pt 0 30pt; }
+p { margin-bottom: 6pt; }
+strong { font-size: 22pt; }
