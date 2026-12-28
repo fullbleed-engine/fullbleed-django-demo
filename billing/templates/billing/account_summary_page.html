@@ -18,6 +18,12 @@
     .codecard { background: #102f2d; color: #e6f7ef; border-radius: 14px; overflow: hidden; min-width: 0; }
     .codehead { display: flex; justify-content: space-between; align-items: center; padding: 13px 20px; border-bottom: 1px solid #33524b; }
     .codehead .kicker { color: #b2d5ca; }
+    .codehead a.kicker { display: inline; padding: 0; text-decoration: none; }
+    .codehead a.kicker:hover { text-decoration: underline; }
+    .codehead a.kicker:focus-visible { outline-color: #ffe19c; }
+    .codecard .install { padding-block: 14px; font-size: 12px; border-bottom: 1px solid #33524b; }
+    .codecard .hint { margin: 0; padding: 0 20px 18px; color: #c4e6db; font-size: 13px; }
+    .codecard .hint a { display: inline; padding: 0; }
     .codehead button { border: 1px solid #64877c; border-radius: 6px; padding: 6px 12px; font-size: 13px; color: white; background: #214740; }
     .codehead button:hover { background: #35675b; }
     .codehead button:focus-visible { outline-color: #ffe19c; }
@@ -80,7 +86,15 @@
     </div>
     <aside class="tools" aria-label="Django integration">
         <section class="codecard" id="example-code" aria-label="Minimal views.py example">
-            <div class="codehead"><span class="kicker">views.py</span><button type="button" id="copy" hidden aria-live="polite">Copy code</button></div>
+            <div class="codehead">
+                <a class="kicker" href="https://pypi.org/project/django-fullbleed/">Install from PyPI ↗</a>
+                <button type="button" data-copy="install-command" hidden aria-live="polite">Copy command</button>
+            </div>
+<pre class="install"><code id="install-command">python -m pip install django-fullbleed</code></pre>
+            <div class="codehead">
+                <span class="kicker">views.py</span>
+                <button type="button" id="copy" data-copy="snippet" hidden aria-live="polite">Copy code</button>
+            </div>
 <pre><code id="snippet"><b>from</b> django_fullbleed <b>import</b> (
     PDFTemplateResponse,
 )
@@ -94,7 +108,7 @@
         css_template_name=<i>"print.css"</i>,
         filename=<i>"statement.pdf"</i>,
     )</code></pre>
-            <a href="https://github.com/fullbleed-engine/fullbleed-django-demo#your-first-view">Get statement.html and print.css ↗</a>
+            <p class="hint"><a href="https://github.com/fullbleed-engine/fullbleed-django-demo#your-first-view">Get both templates</a> for this short view. Put <code>statement.html</code> and <code>print.css</code> in your app’s <code>templates/</code> folder.</p>
         </section>
         <section class="panel">
             <h2>Run the example</h2>
@@ -130,11 +144,12 @@
         });
     }
     picker.hidden = false;
-    const copy = document.getElementById("copy");
-    if (navigator.clipboard) {
+    for (const copy of document.querySelectorAll("button[data-copy]")) {
+        const code = document.getElementById(copy.dataset.copy);
+        const label = copy.textContent;
+        let reset;
         copy.hidden = false;
         copy.addEventListener("click", async () => {
-            const code = document.getElementById("snippet");
             try {
                 await navigator.clipboard.writeText(code.textContent);
                 copy.textContent = "Copied";
@@ -144,8 +159,10 @@
                 const selection = window.getSelection();
                 selection.removeAllRanges();
                 selection.addRange(range);
-                copy.textContent = "Code selected";
+                copy.textContent = "Text selected";
             }
+            clearTimeout(reset);
+            reset = setTimeout(() => { copy.textContent = label; }, 2400);
         });
     }
 </script>

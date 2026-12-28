@@ -2,13 +2,28 @@
 
 import os
 from argparse import ArgumentParser
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile, ZipInfo
 
 import django
 from django.conf import settings
 from django.core.management import call_command
 from django.test import Client
 from django.urls import reverse
+
+
+def template_archive():
+    """Bundle only the two public files the small statement view loads."""
+    root = Path(__file__).parent / "billing" / "templates"
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as archive:
+        for name in ("statement.html", "print.css"):
+            entry = ZipInfo(f"templates/{name}")
+            entry.create_system = 3
+            entry.external_attr = 0o100644 << 16
+            archive.writestr(entry, (root / name).read_text(encoding="utf-8"))
+    return buffer.getvalue()
 
 
 def main():
@@ -40,6 +55,10 @@ def main():
         ('href="/"', 'href="./"'),
         (f'href="{pdf_url}"', 'href="statement.pdf"'),
         (f'data-src="{preview_url}"', 'data-src="statement.png"'),
+        (
+            'href="https://github.com/fullbleed-engine/fullbleed-django-demo#your-first-view"',
+            'href="statement-templates.zip" download',
+        ),
     ):
         if old not in html:
             raise RuntimeError(f"Expected link missing from demo page: {old}")
@@ -48,6 +67,7 @@ def main():
         raise RuntimeError("Unexpected root-relative link in the hosted example")
     dest.mkdir(parents=True, exist_ok=False)
     (dest / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    (dest / "statement-templates.zip").write_bytes(template_archive())
     (dest / "statement.pdf").write_bytes(pdf.content)
     (dest / "statement.png").write_bytes(preview.content)
 
