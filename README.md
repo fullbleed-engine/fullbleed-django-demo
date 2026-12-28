@@ -9,10 +9,10 @@ Django 5.2 or 6.x installation.
 
 ## Install
 
-In your project's virtual environment, install the adapter from GitHub Releases.
+In your project's virtual environment, install the adapter from [PyPI](https://pypi.org/project/django-fullbleed/).
 
 ```sh
-python -m pip install https://github.com/fullbleed-engine/fullbleed-django-demo/releases/download/v0.1.0/django_fullbleed-0.1.0-py3-none-any.whl
+python -m pip install django-fullbleed
 ```
 
 Pip installs Django and Fullbleed if needed. There's no browser service to run
@@ -21,10 +21,13 @@ engine requires a [supported platform](https://docs.fullbleed.dev/getting-starte
 
 ## Your first view
 
-Put [statement.html](https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/templates/statement.html)
-and [print.css](https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/templates/print.css)
-in your app's `templates/` directory. This example passes both templates the
-same context, so the same value is available during both renders.
+[Download the two templates](https://fullbleed-engine.github.io/fullbleed-django-demo/statement-templates.zip)
+and extract the `templates/` folder into a Django app in `INSTALLED_APPS`.
+If you already have a templates folder, check for name conflicts before copying
+[statement.html](https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/templates/statement.html)
+and [print.css](https://github.com/fullbleed-engine/fullbleed-django-demo/blob/main/billing/templates/print.css).
+
+Add this view to `views.py`. It passes the same context to both templates.
 
 ```python
 from django_fullbleed import (
@@ -42,7 +45,7 @@ def statement(request):
     )
 ```
 
-Add `path("statement.pdf", statement)` to your URL patterns. Open
+Import `statement` in your URL configuration and add `path("statement.pdf", statement)` to `urlpatterns`. Open
 `/statement.pdf` and find **$2,424.00** on the page. Replace the example total
 with data from a record the signed-in user can access.
 

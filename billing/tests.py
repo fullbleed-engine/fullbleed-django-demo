@@ -3,10 +3,13 @@ import re
 from io import BytesIO
 from pathlib import Path
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from django.test import TestCase
 from django.urls import reverse
 from pypdf import PdfReader
+
+from export_demo import template_archive
 
 
 class BillingViewsTests(TestCase):
@@ -24,6 +27,22 @@ class BillingViewsTests(TestCase):
         self.assertEqual(len(doc.pages), 1)
         self.assertIn("$2,424.00", doc.pages[0].extract_text())
         self.assertAlmostEqual(float(doc.pages[0].mediabox.width), 420, delta=1)
+
+    def test_quickstart_install_and_source_files(self):
+        page = self.client.get(reverse("billing:account-summary", args=["northwind-analytics"]))
+        self.assertContains(
+            page, 'id="install-command">python -m pip install django-fullbleed</code>'
+        )
+        self.assertContains(page, 'href="https://pypi.org/project/django-fullbleed/"')
+        bundle = template_archive()
+        self.assertEqual(bundle, template_archive())
+        with ZipFile(BytesIO(bundle)) as archive:
+            self.assertEqual(
+                archive.namelist(), ["templates/statement.html", "templates/print.css"]
+            )
+            for name in archive.namelist():
+                source = Path(__file__).parent / name
+                self.assertEqual(archive.read(name), source.read_text(encoding="utf-8").encode())
 
     def test_index_lists_demo_account(self):
         response = self.client.get(reverse("billing:index"))
